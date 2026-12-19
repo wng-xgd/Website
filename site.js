@@ -352,21 +352,21 @@
       cols = Math.floor(innerWidth / cw);
       pre.style.paddingLeft = ((innerWidth - cols * cw) / 2) + 'px';
       var lines = words || (innerWidth < innerHeight ? ['XINGDI', 'WANG'] : ['XINGDI WANG']);
-      rows = Math.max(12, Math.floor(innerHeight * (lines.length > 1 ? 0.6 : 0.55) / fs));
+      rows = Math.max(12, Math.floor(innerHeight * 0.86 / fs));   // the name block covers ~80% of the screen
       MW = cols * 2; MH = rows * 2;
       var c = document.createElement('canvas');
       c.width = MW; c.height = MH;
       var x = c.getContext('2d', { willReadFrequently: true });
       x.fillStyle = '#fff'; x.strokeStyle = '#fff'; x.lineJoin = 'round';
       var fam = (getComputedStyle(pre).getPropertyValue('--xw-ascii-font') || '').trim() || 'serif';
-      var top = MH * 0.04, area = MH * 0.66, band = area / lines.length;   // lower third is left for drips
+      var top = MH * 0.02, area = MH * 0.82, band = area / lines.length;   // bottom strip is left for drips
       lines.forEach(function (t, li) {
         x.setTransform(1, 0, 0, 1, 0, 0);
         x.font = '700 100px ' + fam;
         var m = x.measureText(t);
         var Lb = m.actualBoundingBoxLeft || 0, R = m.actualBoundingBoxRight || m.width;
         var A = m.actualBoundingBoxAscent || 72, D = m.actualBoundingBoxDescent || 0;
-        var sx = MW * 0.88 / (Lb + R), sy = band * 0.9 / (A + D);
+        var sx = MW * 0.94 / (Lb + R), sy = band * 0.94 / (A + D);
         x.setTransform(sx, 0, 0, sy, (MW - (Lb + R) * sx) / 2 + Lb * sx, top + li * band + (band - (A + D) * sy) / 2 + A * sy);
         x.fillText(t, 0, 0);
         x.lineWidth = 5;
@@ -685,7 +685,7 @@
       b.appendChild(tt);
       b.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 200 40" preserveAspectRatio="none" aria-hidden="true"><path d="' + glyph(7 + i * 31, i % 3) + '"/></svg>');
       b.setAttribute('aria-label', t.title);
-      b.addEventListener('click', function () { select(i, true); });
+      b.addEventListener('click', function () { pxp = (t.left + t.w / 2) / 100; user = performance.now(); select(i, true); });
       lane.appendChild(b);
       stage.appendChild(lane);
       return b;
@@ -698,7 +698,10 @@
     stage.appendChild(ph);
 
     list.classList.add('xw-detail');
+    var current = -1;
     function select(i, scroll) {
+      if (i === current && !scroll) return;
+      current = i;
       data.forEach(function (t, k) { t.a.classList.toggle('sel', k === i); blks[k].classList.toggle('sel', k === i); });
       if (scroll && data[i].a.getBoundingClientRect().top > innerHeight - 80) data[i].a.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
@@ -718,7 +721,13 @@
       lab.textContent = dt.getUTCFullYear() + '.' + ('0' + (dt.getUTCMonth() + 1)).slice(-2);
       lab.style.left = pct > 80 ? 'auto' : '8px';
       lab.style.right = pct > 80 ? '8px' : 'auto';
-      data.forEach(function (d, k) { blks[k].classList.toggle('on', pct >= d.left && pct <= d.left + d.w); });
+      var hit = -1;
+      data.forEach(function (d, k) {
+        var on = pct >= d.left && pct <= d.left + d.w;
+        blks[k].classList.toggle('on', on);
+        if (on) hit = k;
+      });
+      if (hit >= 0) select(hit, false);   // the details below follow the playhead
       requestAnimationFrame(loop);
     })(0);
   }

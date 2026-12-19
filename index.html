@@ -348,11 +348,18 @@
 
 
   <script>
-      /* ===== motion: spiral intro → stretched ASCII name → dither carousel ===== */
+      /* ===== motion: spiral intro + distorted ASCII name ===== */
       XW.asciiName(document.getElementById('asciiName'));
-      XW.loader().then(function () {
-        XW.homeCarousel(document.querySelector('.carousel'), 5000);
-      });
+      XW.loader();
+
+      /* ===== carousel: plain crossfade ===== */
+      let index = 0;
+      const images = document.querySelectorAll('.carousel img');
+      setInterval(() => {
+        images[index].classList.remove('active');
+        index = (index + 1) % images.length;
+        images[index].classList.add('active');
+      }, 4000);
 
       /* ====== lightbox ======*/
       const lightbox = document.getElementById("lightbox");
