@@ -8,13 +8,6 @@
 
   <style>
 
-    @font-face {
-      font-family: 'Auristela';
-      src: url('fonts/Auristela_FREE.ttf') format('truetype');
-      font-weight: normal;
-      font-style: normal;
-      font-display: swap;
-    }
     /* ====== Menu Button ====== */
     #menuBtn {
     position: fixed;
@@ -26,54 +19,17 @@
     color: #ffffff;
     }
 
-    /* ====== Side Menu ====== */
-    #sideMenu {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 0;               /* 默认收起 */
-    height: 100%;
-    max-width: 200px;
-    background-color: rgba(0,0,0,0.85);
-    overflow-x: hidden;
-    transition: 0.3s;
-    padding-top: 60px;
-    z-index: 20001;
-    }
 
-    #sideMenu a {
-    display: block;
-    padding: 10px 20px;
-    font-size: 20px;
-    text-decoration: none;
-    color: #dddddd;
-    font-family: 'Auristela', serif;
-    }
 
-    #sideMenu a:hover {
-    color: #a83030;
-    }
 
-    #closeBtn {
-    position: absolute;
-    top: 20px;
-    right: 20px;
-    font-size: 30px;
-    cursor: pointer;
-    color: #ffffff;
-    }
 
-    /* ====== Overlay（点击空白关闭菜单） ====== */
-    #overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0,0,0,0.25);
-    display: none;
-    z-index: 15000; 
-    }
+
+
+
+
+
+
+
 
     /* ====== 主要内容 ====== */
 
@@ -82,7 +38,7 @@
       padding: 24px 16px;
       background-color: #000000;
       color: #f5f5f5;
-      font-family: 'Auristela', serif;
+      font-family: var(--xw-text);
     }
 
     /* 整体内容宽度限制，让版面居中 */
@@ -101,7 +57,7 @@
     .page-title {
       font-size: 32px;
       letter-spacing: 0em;
-      font-family: 'Auristela', serif;
+      font-family: var(--xw-display);
     }
 
     .back-link {
@@ -223,6 +179,8 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="site.css" />
+  <script src="site.js"></script>
 </head>
 
 
@@ -231,19 +189,7 @@
     <!-- Menu Button -->
     <span id="menuBtn">☰</span>
 
-    <!-- Overlay -->
-    <div id="overlay"></div>
 
-    <!-- Side Menu -->
-    <div id="sideMenu">
-    <span id="closeBtn">×</span>
-    <a href="index.html"> Home</a>
-    <a href="music.html"> Music</a>
-    <a href="installation.html"> Installation</a>
-    <a href="synthesizers.html"> Plugin</a>
-    <a href="visual.html"> Visual Design</a>
-    <a href="photo.html"> Photography</a>
-    </div>
 
    <div class="page-wrapper">
 
@@ -257,6 +203,10 @@
       </div> -->
       
     </header>
+
+    <!-- 图形乐谱：自动读取下面每个 .track（标题 + Released 日期）。新作品照旧往列表里加即可 -->
+    <div id="score"></div>
+    <div class="xw-score-hint">move across the score · click a mark to open it</div>
 
     <!-- 曲目列表开始 -->
     <section class="track-list">
@@ -319,39 +269,14 @@
         </div>
       </article>
 
-
+    </section>
+  </div>
 
     <script>
-        /*sidemenu*/
-        const menuBtn = document.getElementById('menuBtn');
-        const closeBtn = document.getElementById('closeBtn');
-        const sideMenu = document.getElementById('sideMenu');
-        const overlay = document.getElementById('overlay');
-
-        menuBtn.onclick = function () {
-            const currentWidth = window.getComputedStyle(sideMenu).width;
-
-            if (currentWidth === '280px') {
-                sideMenu.style.width = '0';
-                overlay.style.display = 'none';
-            } else {
-                sideMenu.style.width = '280px';
-                overlay.style.display = 'block';
-            }
-        };
-
-        closeBtn.onclick = function () {
-            sideMenu.style.width = '0';
-            overlay.style.display = 'none';
-        };
-
-        overlay.onclick = function () {
-            sideMenu.style.width = '0';
-            overlay.style.display = 'none';
-        };
-
-
+        /* graphic score */
+        XW.score(document.getElementById('score'), document.querySelector('.track-list'));
     </script>
 
 
 </body>
+</html>

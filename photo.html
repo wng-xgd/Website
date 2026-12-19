@@ -7,13 +7,6 @@
 <title>Photography ✵ Xingdi Wang</title>
 
 <style>
-  @font-face {
-    font-family: 'Auristela';
-    src: url('fonts/Auristela_FREE.ttf') format('truetype');
-    font-weight: normal;
-    font-style: normal;
-    font-display: swap;
-  }
   /* ------------------ Menu Button ------------------ */
   #menuBtn {
     position: fixed;
@@ -25,55 +18,17 @@
     color: #000000;
   }
 
-  /* ------------------ Side Menu ------------------ */
-  #sideMenu {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 0;
-    height: 100%;
-    max-width: 200px;
-    background-color: rgba(0, 0, 0, 0.038);
-    overflow-x: hidden;
-    transition: 0.3s;
-    padding-top: 60px;
-    z-index: 20001;
-  }
 
-  #sideMenu a {
-    display: block;
-    padding: 10px 20px;
-    font-size: 20px;
-    text-decoration: none;
-    color: #000000;
-    mix-blend-mode: difference;
-    font-family: 'Auristela', serif;
-  }
 
-  #sideMenu a:hover {
-    color: #a83030;
-  }
 
-  #closeBtn {
-    position: absolute;
-    top: 20px;
-    right: 20px;
-    font-size: 30px;
-    cursor: pointer;
-    color: #ffffff;
-  }
 
-  /* Overlay */
-  #overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(160, 160, 160, 0.021);
-    display: none;
-    z-index: 15000;
-  }
+
+
+
+
+
+
+
 
   /* ------------------ Page Body ------------------ */
   body {
@@ -81,7 +36,7 @@
     padding: 20px 20px;
     background: #ffffff;
     color: #000000;
-    font-family: 'Auristela', serif;
+    font-family: var(--xw-text);
   }
 
   .page-wrapper {
@@ -212,16 +167,10 @@
     }
 
     /* 菜单内容更紧凑 */
-    #sideMenu a {
-      font-size: 18px;
-      padding: 8px 15px;
-    }
+
 
     /* 关闭按钮位置优化 */
-    #closeBtn {
-      top: 15px;
-      right: 15px;
-    }
+
 
     /* 单个项目间距缩短 */
     .project {
@@ -230,6 +179,8 @@
   }
 
 </style>
+  <link rel="stylesheet" href="site.css" />
+  <script src="site.js"></script>
 </head>
 
 <body>
@@ -237,19 +188,7 @@
 <!-- Menu Button -->
 <span id="menuBtn">☰</span>
 
-<!-- Overlay -->
-<div id="overlay"></div>
 
-<!-- Side Menu -->
-<div id="sideMenu">
-  <span id="closeBtn">×</span>
-  <a href="index.html"> Home</a>
-  <a href="music.html"> Music</a>
-  <a href="installation.html"> Installation</a>
-  <a href="synthesizers.html"> Plugin</a>
-  <a href="visual.html"> Visual Design</a>
-  <a href="photo.html"> Photography</a>
-</div>
 
 <div class="page-wrapper">
 
@@ -458,27 +397,6 @@
 </div>
 
 <script>
-/* ------------------ Side Menu Script ------------------ */
-const menuBtn = document.getElementById('menuBtn');
-const closeBtn = document.getElementById('closeBtn');
-const sideMenu = document.getElementById('sideMenu');
-const overlay = document.getElementById('overlay');
-
-menuBtn.onclick = function () {
-  const currentWidth = window.getComputedStyle(sideMenu).width;
-  if (currentWidth === '200px') {
-    sideMenu.style.width = '0';
-    overlay.style.display = 'none';
-  } else {
-    sideMenu.style.width = '200px';
-    overlay.style.display = 'block';
-  }
-};
-
-closeBtn.onclick = overlay.onclick = function () {
-  sideMenu.style.width = '0';
-  overlay.style.display = 'none';
-};
 
 /* ------------------ Image Carousels for Each Project ------------------ */
 const carousels = document.querySelectorAll('.carousel');
@@ -486,11 +404,13 @@ const carousels = document.querySelectorAll('.carousel');
 carousels.forEach((carousel) => {
   const images = carousel.querySelectorAll('img');
   let index = 0;
+  const dots = XW.ditherCarousel(carousel);   // dotted at rest, colour on hover / tap
 
   setInterval(() => {
     images[index].classList.remove('active');
     index = (index + 1) % images.length;
     images[index].classList.add('active');
+    if (dots) dots.show(images[index]);
   }, 3000);
 });
 </script>

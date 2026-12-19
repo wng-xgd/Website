@@ -7,14 +7,6 @@
   <title>Plugins ✵ Xingdi Wang</title>
 
   <style>
-     @font-face {
-      font-family: 'Auristela';
-      src: url('fonts/Auristela_FREE.ttf') format('truetype');
-      font-weight: normal;
-      font-style: normal;
-      font-display: swap;
-    }
-
     /* ====== Menu Button ====== */
     #menuBtn {
       position: fixed;
@@ -26,54 +18,17 @@
       color: #ffffff;
     }
 
-    /* ====== Side Menu ====== */
-    #sideMenu {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 0;               /* default closed */
-      height: 100%;
-      max-width: 200px;
-      background-color: rgba(0,0,0,0.85);
-      overflow-x: hidden;
-      transition: 0.3s;
-      padding-top: 60px;
-      z-index: 20001;
-    }
 
-    #sideMenu a {
-      display: block;
-      padding: 10px 20px;
-      font-size: 20px;
-      text-decoration: none;
-      color: #dddddd;
-      font-family: 'Auristela', serif;
-    }
 
-    #sideMenu a:hover {
-      color: #ffffff;
-    }
 
-    #closeBtn {
-      position: absolute;
-      top: 20px;
-      right: 20px;
-      font-size: 30px;
-      cursor: pointer;
-      color: #ffffff;
-    }
 
-    /* ====== Overlay (click to close menu) ====== */
-    #overlay {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: rgba(0,0,0,0.25);
-      display: none;
-      z-index: 15000;
-    }
+
+
+
+
+
+
+
 
     /* ====== Main content ====== */
     body {
@@ -81,7 +36,7 @@
       padding: 24px 16px;
       background-color: #000000;
       color: #f5f5f5;
-      font-family: 'Auristela', serif;
+      font-family: var(--xw-text);
     }
 
     .page-wrapper {
@@ -207,11 +162,11 @@
         font-size: 30px;
       }
 
-      #sideMenu a {
-        font-size: 18px;
-      }
+
     }
   </style>
+  <link rel="stylesheet" href="site.css" />
+  <script src="site.js"></script>
 </head>
 
 <body>
@@ -219,20 +174,7 @@
   <!-- Menu Button -->
   <span id="menuBtn">☰</span>
 
-  <!-- Overlay -->
-  <div id="overlay"></div>
 
-  <!-- Side Menu -->
-  <div id="sideMenu">
-    <span id="closeBtn">×</span>
-    <a href="index.html"> Home</a>
-    <a href="music.html"> Music</a>
-    <a href="installation.html"> Installation</a>
-    <a href="synthesizers.html"> Plugin</a>
-    <a href="visual.html"> Visual Design</a>
-    <a href="photo.html"> Photography</a>
-
-  </div>
 
   <div class="page-wrapper">
 
@@ -241,10 +183,14 @@
       <div class="page-title">PLUGINS ✵ XINGDI WANG</div>
     </header>
 
+    <!-- tarot deck: one card per .plugin below (data-card…) -->
+    <div id="deck"></div>
+    <div class="xw-tarot-hint" id="deckHint">turn a card</div>
+
     <section class="plugin-list">
 
       <!-- ===== Plugin 1: with Patreon purchase link ===== -->
-      <article class="plugin">
+      <article class="plugin" data-card="0" data-icon="wave" data-title="DELIRIUM·FM" data-kind="FM Synth · Reaktor">
         <h2 class="plugin-title">DELIRIUM·FM — Experimental FM Synth for Reaktor</h2>
 
         <div class="media-block">
@@ -280,12 +226,11 @@
         </div>
       </article>
 
-      <div class="divider" style="height:1px;background-color:#222;margin:0 0 40px 0;"></div>
 
 
 
       <!-- ===== Plugin 2: showcase only, not for sale ===== -->
-      <article class="plugin">
+      <article class="plugin" data-card="I" data-title="Archive in progress" data-sealed>
         <h2 class="plugin-title">Archive in progress </h2>
       
       
@@ -295,33 +240,8 @@
   </div>
 
   <script>
-    /* Side menu */
-    const menuBtn = document.getElementById('menuBtn');
-    const closeBtn = document.getElementById('closeBtn');
-    const sideMenu = document.getElementById('sideMenu');
-    const overlay = document.getElementById('overlay');
-
-    menuBtn.onclick = function () {
-      const currentWidth = window.getComputedStyle(sideMenu).width;
-
-      if (currentWidth === '200px') {
-        sideMenu.style.width = '0';
-        overlay.style.display = 'none';
-      } else {
-        sideMenu.style.width = '200px';
-        overlay.style.display = 'block';
-      }
-    };
-
-    closeBtn.onclick = function () {
-      sideMenu.style.width = '0';
-      overlay.style.display = 'none';
-    };
-
-    overlay.onclick = function () {
-      sideMenu.style.width = '0';
-      overlay.style.display = 'none';
-    };
+    /* Tarot deck */
+    XW.tarot(document.getElementById('deck'), Array.from(document.querySelectorAll('.plugin[data-card]')), document.getElementById('deckHint'));
   </script>
 
 </body>

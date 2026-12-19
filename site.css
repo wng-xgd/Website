@@ -1,0 +1,209 @@
+/* =========================================================
+   site.css — shared motion styles for xingdiwang.com
+   (menu, page transitions, loader, dither, ASCII name,
+    graphic score, tarot cards, reading line)
+   ========================================================= */
+
+/* ====== 字体 / Fonts ======
+   所有字体都放在 fonts/ 里自托管（国内也能打开）。浏览器只会下载真正用到的那几个。
+   换方案只改 :root 里的三行变量：
+     A 像素哥特   --xw-display:'Jacquard 24'        --xw-text:'Space Mono'
+     B 1-bit 机器 --xw-display:'Workbench'          --xw-text:'Space Mono'
+     C 侵蚀印刷   --xw-display:'IM Fell English SC' --xw-text:'IM Fell English'
+     D 细长骨架   --xw-display:'Six Caps'           --xw-text:'Syne Mono'
+   All fonts: SIL Open Font License 1.1. */
+@font-face { font-family: 'Jacquard 24'; src: url('fonts/Jacquard24.woff2') format('woff2'); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Workbench'; src: url('fonts/Workbench.woff2') format('woff2'); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: 'IM Fell English'; src: url('fonts/IMFellEnglish.woff2') format('woff2'); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: 'IM Fell English'; src: url('fonts/IMFellEnglish-Italic.woff2') format('woff2'); font-style: italic; font-weight: 400; font-display: swap; }
+@font-face { font-family: 'IM Fell English SC'; src: url('fonts/IMFellEnglishSC.woff2') format('woff2'); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Space Mono'; src: url('fonts/SpaceMono-Regular.woff2') format('woff2'); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Space Mono'; src: url('fonts/SpaceMono-Bold.woff2') format('woff2'); font-style: normal; font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Space Mono'; src: url('fonts/SpaceMono-Italic.woff2') format('woff2'); font-style: italic; font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Six Caps'; src: url('fonts/SixCaps.woff2') format('woff2'); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Syne Mono'; src: url('fonts/SyneMono.woff2') format('woff2'); font-style: normal; font-weight: 400; font-display: swap; }
+
+
+:root {
+  --xw-display: 'IM Fell English SC', 'IM Fell English', Georgia, serif;   /* 标题、菜单、牌面 */
+  --xw-text: 'IM Fell English', Georgia, serif;           /* 正文、日期、链接 */
+  --xw-ascii-font: 'Space Mono';                           /* 首页 ASCII 名字取形用的字体（粗体，扭曲后仍认得出） */
+  --xw-red: #c4261b; --xw-paper: #f4f2ec;
+}
+
+#menuBtn { user-select: none; -webkit-user-select: none; }
+
+/* titles use the display face, everything else inherits the text face */
+.page-title, .installation-title, .plugin-title, .track-title, .project-title { font-family: var(--xw-display); font-weight: normal; }
+
+/* ====== Page transition veil ====== */
+/* arriving: a black circle that closes, with the page name inside */
+html.xw-in body::after {
+  content: var(--xw-name, '');
+  position: fixed; inset: 0; z-index: 99990;
+  background: #111; color: #f2f0ea;
+  display: grid; place-items: center;
+  font: clamp(26px, 5vw, 48px) var(--xw-display);
+  clip-path: circle(150% at 50% 50%);
+  animation: xwOpen .75s .05s cubic-bezier(.7, 0, .3, 1) forwards;
+  pointer-events: none;
+}
+@keyframes xwOpen { to { clip-path: circle(0% at 50% 50%); } }
+
+/* leaving: the same circle opens */
+.xw-veil {
+  position: fixed; inset: 0; z-index: 99990;
+  background: #111; color: #f2f0ea;
+  display: grid; place-items: center;
+  font: clamp(26px, 5vw, 48px) var(--xw-display);
+  clip-path: circle(0% at 50% 50%);
+  pointer-events: none;
+}
+
+/* ====== Spiral loader (home, first visit only) ====== */
+html.xw-loading body::before {
+  content: ''; position: fixed; inset: 0; background: #fff; z-index: 29999;
+}
+.xw-loader {
+  position: fixed; inset: 0; z-index: 30000;
+  display: grid; place-items: center;
+  background: #fff; transition: background .7s ease;
+  pointer-events: none;
+}
+.xw-loader svg { width: min(46vmin, 360px); height: auto; overflow: visible; }
+.xw-loader path { fill: none; stroke: #111; stroke-width: 21; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ====== Harmonic circle menu ====== */
+.xw-menu {
+  position: fixed; inset: 0; z-index: 25000;
+  display: grid; place-items: center;
+  background: rgba(250, 249, 246, .95); color: #111;
+  opacity: 0; visibility: hidden;
+  transition: opacity .35s, visibility 0s .35s;
+}
+.xw-menu.show { opacity: 1; visibility: visible; transition: opacity .35s; }
+.xw-menu svg { width: min(96vw, 88vh, 700px); height: auto; overflow: visible; }
+.xw-menu line {
+  stroke: #111; stroke-width: .8;
+  stroke-dasharray: 1; stroke-dashoffset: 1;
+  transition: stroke-dashoffset .7s cubic-bezier(.6, 0, .2, 1), opacity .25s, stroke .25s;
+}
+.xw-menu svg.open line { stroke-dashoffset: 0; }
+.xw-menu text.r { font: italic 9px serif; fill: #777; opacity: 0; transition: opacity .4s .55s; }
+.xw-menu svg.open text.r { opacity: 1; }
+.xw-menu circle.rim { fill: none; stroke: #111; stroke-width: 1; }
+.xw-menu .node rect { fill: #111; transition: fill .2s; }
+.xw-menu .node text { font-family: var(--xw-display); font-size: 19px; fill: #111; opacity: 0; transition: opacity .4s .2s, fill .2s; }
+.xw-menu svg.open .node text { opacity: 1; }
+.xw-menu .node.cur rect { fill: var(--xw-red); }
+.xw-menu .node.cur text { fill: var(--xw-red); }
+.xw-menu a { cursor: pointer; outline: none; }
+.xw-menu a:focus-visible rect { stroke: var(--xw-red); stroke-width: 5; }
+.xw-menu svg.focus line, .xw-menu svg.focus text.r { opacity: .12; }
+.xw-menu svg.focus line.hot { opacity: 1; stroke: var(--xw-red); stroke-width: 1.6; }
+.xw-menu svg.focus text.r.hot { opacity: 1; fill: var(--xw-red); }
+.xw-menu svg.focus .node.hot rect, .xw-menu svg.focus .node.hot text { fill: var(--xw-red); }
+.xw-menu .core { cursor: pointer; }
+.xw-menu .core .sp { transform-origin: 210px 210px; transition: transform .6s cubic-bezier(.3,1.4,.5,1); }
+.xw-menu .core:hover .sp { transform: rotate(180deg) scale(1.15); fill: var(--xw-red); }
+
+/* ====== Dither canvases ====== */
+.xw-pre { opacity: 0; }
+img.xw-fade { transition: opacity .8s ease; }
+.xw-dz { position: absolute; pointer-events: none; image-rendering: pixelated; transition: opacity .6s ease; z-index: 2; }
+/* home carousel transition layer */
+.xw-hc {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+  z-index: 1; opacity: 0; pointer-events: none;
+  image-rendering: pixelated; transition: opacity .25s;
+}
+.xw-hc.out { transition: opacity 1s ease; }
+/* photography: dithered at rest, colour on hover / tap */
+.xw-dzc {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  z-index: 2; pointer-events: none;
+  image-rendering: pixelated; transition: opacity .45s ease;
+}
+.carousel:hover .xw-dzc, .carousel.xw-show .xw-dzc { opacity: 0; }
+
+/* ====== ASCII name (home) ====== */
+.xw-ascii {
+  position: fixed; left: 0; top: 50%; transform: translateY(-50%);
+  right: 0; box-sizing: border-box; margin: 0; padding: 0;
+  font-family: "Courier New", Courier, monospace; font-size: 10px; line-height: 1; font-weight: bold;
+  letter-spacing: 0; white-space: pre; overflow: hidden;
+  color: #fff; mix-blend-mode: difference;   /* 负片 */
+  z-index: 1000; pointer-events: none;
+}
+
+/* ====== Graphic score (music) ====== */
+.xw-score { position: relative; margin: 8px 0 28px; cursor: crosshair; touch-action: pan-y; overflow: hidden; border-top: 1px solid #333; border-bottom: 1px solid #333; }
+.xw-score .ruler { position: absolute; left: 0; right: 0; top: 14px; height: 30px; }
+.xw-score .ruler span {
+  position: absolute; top: 0; transform: translateX(-50%);
+  border: 2px solid currentColor; padding: 0 6px;
+  font: 14px/24px var(--xw-display); background: #000;
+}
+.xw-score .ruler span::after { content: ""; position: absolute; left: 50%; top: 28px; width: 1px; height: 2000px; background: #262626; z-index: -1; }
+.xw-score .lane { position: absolute; left: 0; right: 0; height: 66px; border-top: 1px dashed #2a2a2a; }
+.xw-score .blk {
+  position: absolute; top: 20px; height: 38px;
+  padding: 0; margin: 0; border: 0; background: none; color: inherit;
+  cursor: pointer; font: inherit; text-align: left;
+}
+.xw-score .blk svg { width: 100%; height: 100%; overflow: visible; display: block; }
+.xw-score .blk path { fill: none; stroke: currentColor; stroke-width: 1.3; transition: stroke .2s; }
+.xw-score .blk .tt { position: absolute; left: 0; top: -17px; font: 13px var(--xw-display); white-space: nowrap; transition: color .2s; }
+.xw-score .blk:focus-visible { outline: 1px solid var(--xw-red); outline-offset: 4px; }
+.xw-score .blk.on path { stroke: var(--xw-red); animation: xwJit .18s steps(2) infinite; }
+.xw-score .blk.on .tt, .xw-score .blk.sel .tt { color: var(--xw-red); }
+.xw-score .blk.sel path { stroke: var(--xw-red); }
+@keyframes xwJit { 50% { transform: translateY(-1.5px); } }
+.xw-score .ph { position: absolute; top: 44px; bottom: 0; width: 2px; background: var(--xw-red); left: 0; pointer-events: none; }
+.xw-score .ph::before { content: ""; position: absolute; left: -7px; top: -9px; border: 8px solid transparent; border-top: 10px solid var(--xw-red); border-bottom: 0; }
+.xw-score .ph b { position: absolute; bottom: 8px; left: 8px; font-weight: normal; font-size: 12px; color: var(--xw-red); white-space: nowrap; }
+.xw-score-hint { font-size: 12px; color: #777; font-style: italic; margin: -18px 0 28px; }
+/* only the selected track shows below the score */
+.xw-detail .track, .xw-detail .divider { display: none; }
+.xw-detail .track.sel { display: flex; animation: xwUp .5s ease; }
+@keyframes xwUp { from { opacity: 0; transform: translateY(10px); } }
+
+/* ====== Tarot cards (installation, plugin) ====== */
+.xw-tarot { position: relative; perspective: 1100px; --w: clamp(110px, 22vw, 150px); height: calc(var(--w) * 5 / 3 + 90px); margin: 0 auto 24px; max-width: 900px; }
+.xw-cd {
+  position: absolute; left: 50%; top: 50%;
+  width: var(--w); aspect-ratio: 3 / 5;
+  margin-left: calc(var(--w) / -2); margin-top: calc(var(--w) * -5 / 6);
+  transition: transform .8s cubic-bezier(.3, 1.3, .5, 1); cursor: pointer; outline: none;
+}
+.xw-cd .in { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.4, 0, .2, 1), translate .3s; }
+.xw-cd.flip .in { transform: rotateY(180deg); }
+.xw-cd:hover .in, .xw-cd:focus-visible .in { translate: 0 -10px; }
+.xw-cd .f, .xw-cd .b { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 6px; box-shadow: 0 4px 14px rgba(0, 0, 0, .35); }
+.xw-cd .b { background: #111; border: 5px solid #f2f0ea; outline: 1px solid #555; display: grid; place-items: center; }
+.xw-cd .b svg { width: 78%; }
+.xw-cd .f { transform: rotateY(180deg); background: var(--xw-paper); color: #111; border: 1px solid #111; padding: 6px; display: flex; flex-direction: column; }
+.xw-cd .fr { flex: 1; border: 2px solid #111; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 6px 4px; }
+.xw-cd .n { font-family: var(--xw-display); color: var(--xw-red); font-size: 17px; }
+.xw-cd .f svg { width: 78%; stroke: #111; fill: none; stroke-width: 2.2; stroke-linecap: round; }
+.xw-cd .t { font: 12px/1.2 var(--xw-display); text-align: center; border-top: 1.5px solid #111; width: 100%; padding-top: 4px; }
+.xw-cd .k { display: block; font: 10px sans-serif; color: #666; margin-top: 2px; }
+/* details are hidden until their card is turned over */
+.xw-locked { display: none !important; }
+.xw-unlocked { animation: xwUp .7s ease both; }
+.xw-tarot-hint { text-align: center; font-size: 12px; font-style: italic; color: #888; margin: -8px 0 48px; }
+
+/* ====== Reading line (Mutant Idra) ====== */
+.xw-read { position: fixed; top: 0; left: max(10px, calc(50% - 420px)); width: 2px; height: 0; background: var(--xw-red); z-index: 1500; pointer-events: none; }
+.xw-read::after { content: ""; position: absolute; left: -7px; bottom: -9px; border: 8px solid transparent; border-top: 10px solid var(--xw-red); border-bottom: 0; }
+.xw-read b { position: absolute; bottom: -8px; right: 12px; text-align: right; font: 12px var(--xw-display); font-weight: normal; color: var(--xw-red); white-space: nowrap; }
+
+@media (max-width: 1100px) { .xw-read b { display: none; } }
+@media (max-width: 768px) {
+  .xw-read { left: 6px; }
+  .xw-menu .node text { font-size: 23px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
